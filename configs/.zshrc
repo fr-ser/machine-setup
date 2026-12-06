@@ -25,31 +25,21 @@ fi
 DISABLE_UPDATE_PROMPT=true
 DISABLE_AUTO_UPDATE=true
 
-source $ZSH/oh-my-zsh.sh
-
 # Standard plugins can be found in ~/.oh-my-zsh/plugins/*
 # Custom plugins may be added to ~/.oh-my-zsh/custom/plugins/
+# Must be set before oh-my-zsh is sourced; entries are space separated.
 plugins=(
-  git, bundler, postgres, python, node, tmux
+  git bundler postgres python node tmux
 )
+
+# added for autocompletion for docker (must be on fpath before oh-my-zsh runs compinit)
+fpath=(~/.zsh/completion $fpath)
+
+# oh-my-zsh runs compinit itself, so no separate compinit call is needed here
+source $ZSH/oh-my-zsh.sh
 
 # disable sharing of history between (tmux) terminals / panes
 setopt nosharehistory
-
-# added for autocompletion for docker
-fpath=(~/.zsh/completion $fpath)
-autoload -Uz compinit
-# Regenerate the completion dump (~/.zcompdump) at most once a day.
-# On subsequent shell starts within the same day, use -C to skip the security
-# check and reuse the existing dump — this avoids a buildup of zcompdump files
-# and makes shell startup faster. New completions (e.g. after installing a tool)
-# will be picked up automatically the next day, or immediately if you delete
-# ~/.zcompdump and start a new shell.
-if [[ -n ~/.zcompdump(#qN.mh+24) ]]; then
-  compinit        # dump is older than 24h: regenerate it
-else
-  compinit -C     # dump is fresh: skip regeneration
-fi
 
 # added aliases (same as in bash)
 if [ -f ~/.bash_aliases ]; then
@@ -62,18 +52,27 @@ export PATH=$PATH:/usr/local/go/bin:~/go/bin
 # path for global yarn/npm packages
 export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 
-# fix for Apple M1 librdkafka dependency
-export LDFLAGS="-L/opt/homebrew/opt/openssl@3/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/openssl@3/include"
-export C_INCLUDE_PATH=/opt/homebrew/Cellar/librdkafka/1.9.2/include
-export LIBRARY_PATH=/opt/homebrew/Cellar/librdkafka/1.9.2/lib
+# fix for Apple Silicon librdkafka dependency (Homebrew "opt" paths stay valid across versions)
+if [[ "$OSTYPE" == darwin* ]]; then
+  export LDFLAGS="-L/opt/homebrew/opt/openssl@3/lib"
+  export CPPFLAGS="-I/opt/homebrew/opt/openssl@3/include"
+  export C_INCLUDE_PATH=/opt/homebrew/opt/librdkafka/include
+  export LIBRARY_PATH=/opt/homebrew/opt/librdkafka/lib
+fi
 
 # add direnv hook
-eval "$(direnv hook zsh)"
-
-. $HOME/.asdf/asdf.sh
-
-# set node path correctly - relevant for different nodejs versions with asdf
-export NODE_PATH=$NODE_PATH:`npm root -g`
+if command -v direnv > /dev/null; then
+  eval "$(direnv hook zsh)"
+fi
 
 export PATH="$HOME/.local/bin:$PATH"
+
+# asdf version manager (v0.16+ is a single binary; only its shims need to be on the PATH)
+export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"
+
+# set node path correctly - relevant for different nodejs versions with asdf
+# (only when npm is installed; `npm root -g` costs some startup time)
+if command -v npm > /dev/null && npm_root=$(npm root -g 2> /dev/null); then
+  export NODE_PATH=$NODE_PATH:$npm_root
+fi
+unset npm_root

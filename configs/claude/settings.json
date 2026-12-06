@@ -7,7 +7,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/rtk-rewrite.sh"
+            "command": "test -x ~/.claude/hooks/rtk-rewrite.sh && exec ~/.claude/hooks/rtk-rewrite.sh || true"
           }
         ]
       }

@@ -1,4 +1,5 @@
 .DEFAULT_GOAL := help
+.PHONY: help apply-configurations copy-configurations-to-git install-software
 
 # Show this help prompt.
 help:
@@ -24,11 +25,12 @@ apply-configurations:
 	@# that per-folder identity files (e.g. ~/.gitconfig-work, ~/.gitconfig-private) keep working.
 	@# On a fresh machine those files don't exist yet — create them manually after the first apply
 	@# and add the matching [includeIf] entries to ~/.gitconfig. See README for details.
+	@# The awk call keeps every complete [includeIf] section (header plus all of its lines).
 	cp ./configs/.gitignore_global ~/.gitignore_global
-	@grep -A1 '^\[includeIf' ~/.gitconfig > /tmp/gitconfig-includes 2>/dev/null || true
-	cp ./configs/.gitconfig ~/.gitconfig
-	@cat /tmp/gitconfig-includes >> ~/.gitconfig
-	
+	includes=$$(awk '/^[[:space:]]*\[/ { keep = /^[[:space:]]*\[includeIf/ } keep' ~/.gitconfig 2>/dev/null); \
+		cp ./configs/.gitconfig ~/.gitconfig && \
+		if [ -n "$$includes" ]; then printf '\n%s\n' "$$includes" >> ~/.gitconfig; fi
+
 	@# tmux configuration
 	mkdir -p ~/.tmux/
 	cp ./configs/tmux/.tmux.conf ~/.tmux.conf
@@ -53,6 +55,8 @@ ifeq ($(shell uname -s), Linux)
 	@# dmenu configuration and scripts
 	mkdir -p ~/.local/bin
 	cp ./dmenu/*.sh ~/.local/bin
+	@# divert the packaged dmenu_run so package updates don't overwrite the custom one
+	sudo dpkg-divert --local --rename --add /usr/bin/dmenu_run
 	sudo cp ./dmenu/dmenu_run /usr/bin/dmenu_run
 
 	@# tmux configuration
@@ -81,15 +85,15 @@ copy-configurations-to-git:
 	cp ~/.tmux.conf ./configs/tmux/.tmux.conf
 	cp ~/.tmux/.tmuxline_snapshot ./configs/tmux/.tmuxline_snapshot
 
-	@# Strip identity (name/email/user), [includeIf] blocks, and paths to per-identity files
-	@# before saving — none of that belongs in the repo.
-	cat ~/.gitconfig | sed -r '/(name|email|user|includeIf|\.gitconfig-)/d' > ./configs/.gitconfig
+	@# Strip the [user] section (identity) and [includeIf] sections (paths to per-identity files)
+	@# before saving — none of that belongs in the repo. Other sections are kept as they are.
+	awk '/^[[:space:]]*\[/ { skip = /^[[:space:]]*\[(user|includeIf)/ } !skip' ~/.gitconfig | cat -s > ./configs/.gitconfig
 	cp ~/.gitignore_global ./configs/.gitignore_global
 	cp ~/.default-python-packages ./configs/.default-python-packages
 	cp ~/.oh-my-zsh/custom/themes/robbyrussell.zsh-theme ./configs/robbyrussell.zsh-theme
 
 	@# claude code configuration
-	cp ~/.claude/settings.json ./configs/claude/settings.json
+	sed "s|$(HOME)/.claude|~/.claude|g" ~/.claude/settings.json > ./configs/claude/settings.json
 
 	@# copilot configuration
 	cp ~/.copilot/hooks/nudge.json ./configs/copilot/hooks/nudge.json

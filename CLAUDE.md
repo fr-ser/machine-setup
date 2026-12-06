@@ -21,9 +21,11 @@ The repo has two concerns:
 
 1. **Config files** (`configs/`) — dotfiles for zsh, bash, vim, tmux, git, prettier, asdf, and the oh-my-zsh theme. Tmux status scripts are split by OS: `configs/tmux/linux/` and `configs/tmux/macos/`. AI agent settings live in subdirectories:
    - `configs/claude/` — Claude Code `settings.json` (→ `~/.claude/`)
-   - `configs/vscode/` — VS Code `settings.json` and `mcp.json` (→ `~/Library/Application Support/Code/User/`)
+   - `configs/copilot/` — GitHub Copilot hooks, instructions and helper script (→ `~/.copilot/`)
 
-2. **Install/helper scripts** (`helper_scripts/`) — one install script per OS. They install packages, clone plugin managers (Vundle for vim, tpm for tmux, asdf for runtime versions, oh-my-zsh), then call `make apply-configurations` at the end.
+   VS Code settings are deliberately not managed here (see README).
+
+2. **Install/helper scripts** (`helper_scripts/`) — one install script per OS. They install packages and asdf (a single binary since v0.16; `.zshrc` only adds its shims to the PATH), clone plugin managers (Vundle for vim, tpm for tmux) if missing, install oh-my-zsh unattended if missing, then call `make apply-configurations` at the end. They are safe to re-run.
 `dmenu/` contains Linux-only scripts deployed to `~/.local/bin` and `/usr/bin/dmenu_run`.
 
 The Makefile uses `$(shell uname -s)` to branch between `Linux` and `Darwin` for OS-specific file placements.
@@ -36,4 +38,4 @@ In Markdown files, write one sentence per line.
 
 - To update a config: edit the file in `configs/`, then run `make apply-configurations` on the target machine.
 - To capture changes made directly on a machine: run `make copy-configurations-to-git`, then commit.
-- The `.gitconfig` copy strips `name`/`email`/`user` lines via `sed` to avoid committing personal identity.
+- The `.gitconfig` copy drops the `[user]` and `[includeIf]` sections via `awk` to avoid committing personal identity; `apply-configurations` keeps any existing `[includeIf]` sections in `~/.gitconfig`.

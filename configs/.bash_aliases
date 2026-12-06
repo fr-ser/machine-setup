@@ -1,14 +1,20 @@
+# use podman as docker replacement
+# (defined first: aliases are expanded when the functions below are defined)
+alias docker=podman
+alias docker-compose='docker compose'
+
 # Docker Quality of live
 docker-clean-slate() {
-    docker kill $(docker ps -q)
-    docker rm $(docker ps -aq)
+    # only kill/remove when there is something to act on (avoids errors on an empty list)
+    if [ -n "$(docker ps -q)" ]; then docker kill $(docker ps -q); fi
+    if [ -n "$(docker ps -aq)" ]; then docker rm $(docker ps -aq); fi
     docker system prune -f --volumes
 }
 
 docker-compose-restart() {
-	docker compose stop $@
-	docker compose rm -f -v $@
-	docker compose up --build -d $@
+	docker compose stop "$@"
+	docker compose rm -f -v "$@"
+	docker compose up --build -d "$@"
 }
 
 # Common ps grep
@@ -31,5 +37,3 @@ alias k="kubectl"
 alias l="ls -lah"
 
 alias git-graph="git log --all --decorate --oneline --graph"
-alias docker=podman
-alias docker-compose='docker compose'
