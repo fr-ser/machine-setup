@@ -24,7 +24,7 @@ let g:tmuxline_preset = {
     \'a'    : '#S',
     \'cwin' : '#I|#W',
     \'win'  : '#I|#W',
-    \'x'    : '#(~/.tmux/status_cpu.zsh) | #(~/.tmux/status_memory.sh)',
+    \'x'    : '#(~/.tmux/status_cpu.sh) | #(~/.tmux/status_memory.sh)',
     \'y'    : '%Y-%m-%d %H:%M',
     \'z'    : '#H',
     \'options': {

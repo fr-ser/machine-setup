@@ -4,10 +4,10 @@ export GOPATH="$HOME/go"
 export EDITOR='vim'
 
 # ssh
-export SSH_KEY_PATH="~/.ssh/rsa_id"
+export SSH_KEY_PATH="$HOME/.ssh/id_rsa"
 
-export LC_ALL=en_US.UTF-8
+# LANG is enough as a default; individual LC_* variables can still override it.
+# TERM is left to the terminal emulator and tmux (forcing it breaks tmux's own TERM).
 export LANG=en_US.UTF-8
-export TERM="xterm-256color"
 
 export PIPENV_VENV_IN_PROJECT=1

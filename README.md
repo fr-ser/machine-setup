@@ -4,9 +4,11 @@ This repo should contain setup scripts and configuration for the setup of new ma
 
 ## Requirements
 
-To run the scripts the following things need to be be present and installed already
+To run the scripts the following things need to be present and installed already:
 
 - make (to run the Makefile commands)
+
+The install scripts can be re-run: already cloned plugin managers and an existing oh-my-zsh installation are kept.
 
 ## Usage
 
@@ -22,12 +24,13 @@ To see the available commands run: `make help`
 ## Application to install
 
 - Terminal applications:
-  - Linux: zsh, curl, jq, vim, git, tmux, htop, dmenu, direnv, python build tools
-  - macOs: jq, tmux, direnv
+  - Linux: zsh (set as login shell), curl, jq, vim, git, tmux, htop, dmenu, direnv, python build tools
+  - macOs: Homebrew, jq, tmux, direnv, rtk
+- asdf version manager (Linux: release binary in `~/.local/bin`, macOS: Homebrew)
 - vim related: package manager (vundle) and packages
 - tmux related: tmux plugin manager and packages, powerline and powerline fonts
 - zsh related: oh-my-zsh
-- docker: needs to be installed manually
+- docker: needs to be installed manually (the aliases map `docker` to podman)
 
 ## App Configurations
 
@@ -40,7 +43,9 @@ The following apps have a configuration in this repo:
 - bash
 - prettier
 - asdf
-- dmenu (Linux only)
+- dmenu (Linux only, the packaged `dmenu_run` is diverted with `dpkg-divert` so package updates keep the custom one)
+- Claude Code (`~/.claude/settings.json`; the rtk hook only runs if `~/.claude/hooks/rtk-rewrite.sh` exists)
+- GitHub Copilot (`~/.copilot/`: a notification hook and instructions, macOS only)
 
 ### Explicitly excluded: VS Code
 
